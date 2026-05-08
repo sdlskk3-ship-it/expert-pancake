@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>金融管理系统 - FinManager Pro</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+    </script>
+    <style>
+        :root {
+            --sidebar-width: 250px;
+            --primary-dark: #1a237e;
+            --primary: #283593;
+            --accent: #3f51b5;
+            --success: #2e7d32;
+            --danger: #c62828;
+            --warning: #f57f17;
+            --bg-light: #f5f6fa;
+            --card-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-light);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* ========== 侧边栏 ========== */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            background: linear-gradient(180deg, #1a237e 0%, #283593 50%, #1a237e 100%);
+            color: #fff;
+            z-index: 1000;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+        }
+        .sidebar-brand {
+            padding: 24px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+        .sidebar-brand .logo-icon {
+            font-size: 2.2rem;
+            color: #ffd54f;
+            margin-bottom: 6px;
+        }
+        .sidebar-brand h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin: 0;
+            color: #fff;
+        }
+        .sidebar-brand small {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            letter-spacing: 1px;
+        }
+        .sidebar-nav {
+            flex: 1;
+            padding: 16px 0;
+            overflow-y: auto;
+        }
+        .sidebar-nav .nav-item {
+            display: block;
+            padding: 13px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: var(--transition);
+            border-left: 3px solid transparent;
+            font-size: 0.95rem;
+            cursor: pointer;
+            margin: 2px 0;
+        }
+        .sidebar-nav .nav-item:hover,
+        .sidebar-nav .nav-item.active {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            border-left-color: #ffd54f;
+        }
+        .sidebar-nav .nav-item i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        .sidebar-footer {
+            padding: 16px 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.8rem;
+            opacity: 0.6;
+            text-align: center;
+        }
+
+        /* ========== 主内容区 ========== */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            min-height: 100vh;
+            padding: 0;
+            transition: var(--transition);
+        }
+        .top-bar {
+            background: #fff;
+            padding: 16px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 8px rgba(0, 0, 0, 0.06);
+            position: sticky;
+            top: 0;
+            z-index: 500;
+        }
+        .top-bar h4 {
+            margin: 0;
+            font-weight: 600;
+            color: #1a237e;
+        }
+        .top-bar .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .top-bar .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        .content-area {
+            padding: 24px 28px;
+        }
+        .page-section {
+            display: none;
+        }
+        .page-section.active {
+            display: block;
+        }
+
+        /* ========== 卡片样式 ========== */
+        .stat-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 22px 24px;
+            box-shadow: var(--card-shadow);
+            border: none;
+            transition: var(--transition);
+            height: 100%;
+        }
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+        .stat-card .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 12px;
+        }
+        .stat-card .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 4px 0;
+        }
+        .stat-card .stat-label {
+            color: #888;
+            font-size: 0.85rem;
+        }
+        .icon-blue {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+        .icon-green {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        .icon-red {
+            background: #ffebee;
+            color: #c62828;
+        }
+        .icon-orange {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        .icon-purple {
+            background: #f3e5f5;
+            color: #6a1b9a;
+        }
+
+        .card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 20px;
+        }
+        .card-header {
+            background: #fff;
+            border-bottom: 1px solid #eee;
+            border-radius: 16px 16px 0 0 !important;
+            padding: 16px 20px;
+            font-weight: 600;
+            color: #333;
+        }
+        .card-body {
+            padding: 20px;
+        }
+
+        /* ========== 表格 ========== */
+        .table {
+            margin: 0;
+        }
+        .table th {
+            font-weight: 600;
+            color: #555;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom-width: 2px;
+        }
+        .table td {
+            vertical-align: middle;
+            font-size: 0.9rem;
+        }
+        .badge-amount-in {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        .badge-amount-out {
+            background: #ffebee;
+            color: #c62828;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        /* ========== 按钮与表单 ========== */
+        .btn {
+            border-radius: 10px;
+            padding: 9px 18px;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        .btn-primary {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+        .btn-primary:hover {
+            background: #303f9f;
+            border-color: #303f9f;
+        }
+        .form-control,
+        .form-select {
+            border-radius: 10px;
+            border: 1.5px solid #e0e0e0;
+            padding: 10px 14px;
+            transition: var(--transition);
+        }
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(63, 81, 181, 0.1);
+        }
+
+        /* ========== 进度条 ========== */
+        .progress {
+            height: 8px;
+            border-radius: 10px;
+            background: #e9ecef;
+        }
+        .progress-bar {
+            border-radius: 10px;
+        }
+
+        /* ========== 响应式 ========== */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+            .sidebar-brand h3,
+            .sidebar-brand small,
+            .sidebar-nav .nav-item span,
+            .sidebar-footer {
+                display: none;
+            }
+            .sidebar-nav .nav-item {
+                text-align: center;
+                padding: 14px 10px;
+            }
+            .sidebar-nav .nav-item i {
+                margin: 0;
+                font-size: 1.2rem;
+            }
+            .main-content {
+                margin-left: 70px;
+            }
+            .content-area {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== 侧边栏 ==================== -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="logo-icon"><i class="bi bi-bank"></i></div>
+            <h3>FinManager Pro</h3>
+            <small>金融管理系统</small>
+        </div>
+        <nav class="sidebar-nav">
+            <a class="nav-item active" onclick="switchPage('dashboard')" data-page="dashboard">
+                <i class="bi bi-speedometer2"></i> <span>仪表盘</span>
+            </a>
+            <a class="nav-item" onclick="switchPage('accounts')" data-page="accounts">
+                <i class="bi bi-wallet2"></i> <span>账户管理</span>
+            </a>
+            <a class="nav-item" onclick="switchPage('transactions')" data-page="transactions">
+                <i class="bi bi-arrow-left-right"></i> <span>交易记录</span>
+            </a>
+            <a class="nav-item" onclick="switchPage('investments')" data-page="investments">
+                <i class="bi bi-graph-up-arrow"></i> <span>投资组合</span>
+            </a>
+            <a class="nav-item" onclick="switchPage('loans')" data-page="loans">
+                <i class="bi bi-credit-card"></i> <span>贷款管理</span>
+            </a>
+            <a class="nav-item" onclick="switchPage('budget')" data-page="budget">
+                <i class="bi bi-pie-chart"></i> <span>预算规划</span>
+            </a>
+            <a class="nav-item" onclick="switchPage('reports')" data-page="reports">
+                <i class="bi bi-file-earmark-bar-graph"></i> <span>报表统计</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <i class="bi bi-shield-lock"></i> 数据安全加密 · v2.1
+        </div>
+    </aside>
+
+    <!-- ==================== 主内容区 ==================== -->
+    <div class="main-content" id="mainContent">
+        <!-- 顶部栏 -->
+        <div class="top-bar">
+            <h4 id="pageTitle">📊 仪表盘</h4>
+            <div class="user-info">
+                <span style="color:#666;">欢迎回来，<strong>张经理</strong></span>
+                <div class="user-avatar">张</div>
+                <button class="btn btn-outline-secondary btn-sm" onclick="alert('设置功能')">
+                    <i class="bi bi-gear"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 内容区域 -->
+        <div class="content-area">
+
+            <!-- ========== 仪表盘 ========== -->
+            <section class="page-section active" id="page-dashboard">
+                <div class="row g-3 mb-4">
+                    <div class="col-xl-3 col-md-6">
+                        <div class="stat-card">
+                            <div class="stat-icon icon-blue"><i class="bi bi-wallet2"></i></div>
+                            <div class="stat-label">总资产</div>
+                            <div class="stat-value text-primary">¥<span id="dash-total-assets">2,856,000</span></div>
+                            <small style="color:#4caf50;">↑ 5.2% 较上月</small>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="stat-card">
+                            <div class="stat-icon icon-green"><i class="bi bi-cash-stack"></i></div>
+                            <div class="stat-label">本月收入</div>
+                            <div class="stat-value text-success">¥<span id="dash-monthly-income">128,500</span></div>
+                            <small style="color:#4caf50;">↑ 8.1% 同比</small>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="stat-card">
+                            <div class="stat-icon icon-red"><i class="bi bi-cart-dash"></i></div>
+                            <div class="stat-label">本月支出</div>
+                            <div class="stat-value text-danger">¥<span id="dash-monthly-expense">76,200</span></div>
+                            <small style="color:#f44336;">↓ 2.3% 同比</small>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="stat-card">
+                            <div class="stat-icon icon-purple"><i class="bi bi-graph-up"></i></div>
+                            <div class="stat-label">投资收益率</div>
+                            <div class="stat-value" style="color:#6a1b9a;"><span id="dash-roi">12.8</span>%</div>
+                            <small style="color:#4caf50;">年化回报</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-lg-8">
+                        <div class="card">
+                            <div class="card-header"><i class="bi bi-graph-up"></i> 资产趋势（近6个月）</div>
+                            <div class="card-body">
+                                <canvas id="assetTrendChart" height="280"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="card">
+                            <div class="card-header"><i class="bi bi-pie-chart-fill"></i> 资产分布</div>
+                            <div class="card-body">
+                                <canvas id="assetPieChart" height="280"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== 账户管理 ========== -->
+            <section class="page-section" id="page-accounts">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5>💳 我的账户</h5>
+                    <button class="btn btn-primary" onclick="openAccountModal()">
+                        <i class="bi bi-plus-circle"></i> 添加账户
+                    </button>
+                </div>
+                <div class="row g-3" id="accounts-container">
+                    <!-- 动态渲染 -->
+                </div>
+                <!-- 添加账户模态框 -->
+                <div class="modal fade" id="accountModal" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">添加账户</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="accountForm">
+                                    <div class="mb-3">
+                                        <label class="form-label">账户名称</label>
+                                        <input type="text" class="form-control" id="accName" required
+                                        placeholder="如：工商银行储蓄卡">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">账户类型</label>
+                                        <select class="form-select" id="accType">
+                                            <option value="储蓄账户">储蓄账户</option>
+                                            <option value="信用卡">信用卡</option>
+                                            <option value="投资账户">投资账户</option>
+                                            <option value="贷款账户">贷款账户</option>
+                                            <option value="数字钱包">数字钱包</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">当前余额 (¥)</label>
+                                        <input type="number" class="form-control" id="accBalance" required
+                                        placeholder="0.00" step="0.01">
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-100">保存账户</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== 交易记录 ========== -->
+            <section class="page-section" id="page-transactions">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5>📝 交易记录</h5>
+                    <button class="btn btn-primary" onclick="openTransactionModal()">
+                        <i class="bi bi-plus-circle"></i> 新增交易
+                    </button>
+                </div>
+                <div class="card">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>日期</th><th>描述</th><th>类别</th><th>账户</th>
+                                        <th>类型</th><th>金额</th><th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactions-tbody">
+                                    <!-- 动态渲染 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- 交易模态框 -->
+                <div class="modal fade" id="transactionModal" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">新增交易</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="transactionForm">
+                                    <div class="mb-3">
+                                        <label class="form-label">描述</label>
+                                        <input type="text" class="form-control" id="txDesc" required
+                                        placeholder="如：超市购物">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">金额 (¥)</label>
+                                        <input type="number" class="form-control" id="txAmount" required
+                                        placeholder="0.00" step="0.01">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">类型</label>
+                                        <select class="form-select" id="txType">
+                                            <option value="收入">收入</option>
+                                            <option value="支出">支出</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">类别</label>
+                                        <select class="form-select" id="txCategory">
+                                            <option value="薪资">薪资</option>
+                                            <option value="投资收入">投资收入</option>
+                                            <option value="生活消费">生活消费</option>
+                                            <option value="交通">交通</option>
+                                            <option value="住房">住房</option>
+                                            <option value="医疗">医疗</option>
+                                            <option value="教育">教育</option>
+                                            <option value="娱乐">娱乐</option>
+                                            <option value="其他">其他</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">关联账户</label>
+                                        <select class="form-select" id="txAccount"></select>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-100">记录交易</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== 投资组合 ========== -->
+            <section class="page-section" id="page-investments">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5>📈 投资组合</h5>
+                    <button class="btn btn-primary" onclick="openInvestmentModal()">
+                        <i class="bi bi-plus-circle"></i> 添加投资
+                    </button>
+                </div>
+                <div class="row g-3" id="investments-container">
+                    <!-- 动态渲染 -->
+                </div>
+                <div class="modal fade" id="investmentModal" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">添加投资</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="investmentForm">
+                                    <div class="mb-3">
+                                        <label class="form-label">投资名称</label>
+                                        <input type="text" class="form-control" id="invName" required
+                                        placeholder="如：沪深300ETF">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">类型</label>
+                                        <select class="form-select" id="invType">
+                                            <option value="股票">股票</option>
+                                            <option value="基金">基金</option>
+                                            <option value="债券">债券</option>
+                                            <option value="定期存款">定期存款</option>
+                                            <option value="黄金">黄金</option>
+                                            <option value="数字货币">数字货币</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">投入本金 (¥)</label>
+                                        <input type="number" class="form-control" id="invPrincipal" required step="0.01">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">当前市值 (¥)</label>
+                                        <input type="number" class="form-control" id="invMarketValue" required step="0.01">
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-100">保存投资</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== 贷款管理 ========== -->
+            <section class="page-section" id="page-loans">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5>🏠 贷款管理</h5>
+                    <button class="btn btn-primary" onclick="openLoanModal()">
+                        <i class="bi bi-plus-circle"></i> 添加贷款
+                    </button>
+                </div>
+                <div class="row g-3" id="loans-container">
+                    <!-- 动态渲染 -->
+                </div>
+                <div class="modal fade" id="loanModal" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">添加贷款</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="loanForm">
+                                    <div class="mb-3">
+                                        <label class="form-label">贷款名称</label>
+                                        <input type="text" class="form-control" id="loanName" required
+                                        placeholder="如：住房按揭贷款">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">贷款总额 (¥)</label>
+                                        <input type="number" class="form-control" id="loanTotal" required step="0.01">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">年利率 (%)</label>
+                                        <input type="number" class="form-control" id="loanRate" required
+                                        step="0.01" value="4.5">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">贷款期限 (月)</label>
+                                        <input type="number" class="form-control" id="loanTerm" required value="240">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">已还期数</label>
+                                        <input type="number" class="form-control" id="loanPaid" required value="0">
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-100">保存贷款</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== 预算规划 ========== -->
+            <section class="page-section" id="page-budget">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5>🎯 预算规划</h5>
+                    <button class="btn btn-primary" onclick="openBudgetModal()">
+                        <i class="bi bi-plus-circle"></i> 设置预算
+                    </button>
+                </div>
+                <div class="row g-3" id="budget-container">
+                    <!-- 动态渲染 -->
+                </div>
+                <div class="modal fade" id="budgetModal" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">设置预算</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="budgetForm">
+                                    <div class="mb-3">
+                                        <label class="form-label">预算类别</label>
+                                        <select class="form-select" id="budgetCategory">
+                                            <option value="生活消费">生活消费</option>
+                                            <option value="交通">交通</option>
+                                            <option value="住房">住房</option>
+                                            <option value="医疗">医疗</option>
+                                            <option value="教育">教育</option>
+                                            <option value="娱乐">娱乐</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">预算金额 (¥/月)</label>
+                                        <input type="number" class="form-control" id="budgetAmount" required step="0.01">
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-100">保存预算</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== 报表统计 ========== -->
+            <section class="page-section" id="page-reports">
+                <h5>📋 财务报表</h5>
+                <div class="row g-3">
+                    <div class="col-lg-6">
+                        <div class="card">
+                            <div class="card-header">月度收支对比</div>
+                            <div class="card-body">
+                                <canvas id="monthlyBarChart" height="300"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="card">
+                            <div class="card-header">支出类别分析</div>
+                            <div class="card-body">
+                                <canvas id="expenseCategoryChart" height="300"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">📊 财务摘要报告</div>
+                            <div class="card-body" id="report-summary">
+                                <p>正在生成报告...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js">
+    </script>
+
+    <script>
+        // ==================== 数据存储与管理 ====================
+        const STORAGE_KEY = 'finmanager_data';
+
+        // 默认数据结构
+        function getDefaultData() {
+            return {
+                accounts: [
+                    { id: 1, name: '工商银行储蓄卡', type: '储蓄账户', balance: 520000 },
+                    { id: 2, name: '招商银行信用卡', type: '信用卡', balance: -15000 },
+                    { id: 3, name: '华泰证券账户', type: '投资账户', balance: 850000 },
+                    { id: 4, name: '支付宝余额', type: '数字钱包', balance: 35000 },
+                    { id: 5, name: '建设银行定期', type: '储蓄账户', balance: 300000 },
+                ],
+                transactions: [
+                    { id: 1, date: '2026-05-01', desc: '工资收入', category: '薪资', accountId: 1, type: '收入',
+                        amount: 85000 },
+                    { id: 2, date: '2026-05-03', desc: '超市购物', category: '生活消费', accountId: 4, type: '支出',
+                        amount: 3200 },
+                    { id: 3, date: '2026-05-05', desc: '房租', category: '住房', accountId: 1, type: '支出', amount: 15000 },
+                    { id: 4, date: '2026-05-08', desc: '股票分红', category: '投资收入', accountId: 3, type: '收入',
+                        amount: 12000 },
+                    { id: 5, date: '2026-05-10', desc: '加油', category: '交通', accountId: 4, type: '支出', amount: 2000 },
+                    { id: 6, date: '2026-05-12', desc: '餐厅聚餐', category: '娱乐', accountId: 2, type: '支出', amount: 4500 },
+                    { id: 7, date: '2026-05-15', desc: '基金定投', category: '投资收入', accountId: 3, type: '支出',
+                    amount: 20000 },
+                    { id: 8, date: '2026-05-18', desc: '项目奖金', category: '薪资', accountId: 1, type: '收入', amount: 31500 },
+                ],
+                investments: [
+                    { id: 1, name: '沪深300ETF', type: '基金', principal: 300000, marketValue: 345000 },
+                    { id: 2, name: '茅台股票', type: '股票', principal: 200000, marketValue: 268000 },
+                    { id: 3, name: '国债逆回购', type: '债券', principal: 100000, marketValue: 103500 },
+                    { id: 4, name: '黄金ETF', type: '黄金', principal: 50000, marketValue: 62000 },
+                ],
+                loans: [
+                    { id: 1, name: '住房按揭贷款', total: 1500000, rate: 3.85, term: 240, paidMonths: 36 },
+                    { id: 2, name: '车贷', total: 300000, rate: 4.5, term: 60, paidMonths: 24 },
+                ],
+                budgets: [
+                    { id: 1, category: '生活消费', amount: 20000 },
+                    { id: 2, category: '交通', amount: 5000 },
+                    { id: 3, category: '住房', amount: 20000 },
+                    { id: 4, category: '娱乐', amount: 8000 },
+                ],
+                nextId: {
+                    accounts: 6,
+                    transactions: 9,
+                    investments: 5,
+                    loans: 3,
+                    budgets: 5,
+                }
+            };
+        }
+
+        function loadData() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                try { return JSON.parse(raw); } catch (e) { return getDefaultData(); }
+            }
+            const d = getDefaultData();
+            saveData(d);
+            return d;
+        }
+
+        function saveData(data) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        let appData = loadData();
+
+        function persistData() {
+            saveData(appData);
+        }
+
+        function getNextId(type) {
+            const key = type + 's'; // accounts, transactions, investments, loans, budgets
+            const maxId = appData[key].reduce((max, item) => Math.max(max, item.id || 0), 0);
+            return maxId + 1;
+        }
+
+        // ==================== 页面切换 ====================
+        const pageTitles = {
+            'dashboard': '📊 仪表盘',
+            'accounts': '💳 账户管理',
+            'transactions': '📝 交易记录',
+            'investments': '📈 投资组合',
+            'loans': '🏠 贷款管理',
+            'budget': '🎯 预算规划',
+            'reports': '📋 报表统计',
+        };
+
+        function switchPage(pageName) {
+            // 更新导航
+            document.querySelectorAll('.sidebar-nav .nav-item').forEach(el => el.classList.remove('active'));
+            const navItem = document.querySelector(`.nav-item[data-page="${pageName}"]`);
+            if (navItem) navItem.classList.add('active');
+            // 更新内容
+            document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+            const section = document.getElementById('page-' + pageName);
+            if (section) section.classList.add('active');
+            // 更新标题
+            document.getElementById('pageTitle').textContent = pageTitles[pageName] || pageName;
+            // 刷新对应页面
+            refreshPage(pageName);
+        }
+
+        function refreshPage(pageName) {
+            switch (pageName) {
+                case 'dashboard':
+                    refreshDashboard();
+                    break;
+                case 'accounts':
+                    renderAccounts();
+                    break;
+                case 'transactions':
+                    renderTransactions();
+                    updateTxAccountSelect();
+                    break;
+                case 'investments':
+                    renderInvestments();
+                    break;
+                case 'loans':
+                    renderLoans();
+                    break;
+                case 'budget':
+                    renderBudgets();
+                    break;
+                case 'reports':
+                    renderReports();
+                    break;
+            }
+        }
+
+        // ==================== 仪表盘 ====================
+        function refreshDashboard() {
+            appData = loadData();
+            const accounts = appData.accounts;
+            const transactions = appData.transactions;
+            const investments = appData.investments;
+
+            // 总资产
+            const totalAssets = accounts.reduce((sum, acc) => sum + (acc.balance > 0 ? acc.balance : 0), 0);
+            document.getElementById('dash-total-assets').textContent = totalAssets.toLocaleString('zh-CN');
+
+            // 本月收支
+            const now = new Date();
+            const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            const monthIncome = transactions
+                .filter(t => t.date.startsWith(thisMonth) && t.type === '收入')
+                .reduce((s, t) => s + t.amount, 0);
+            const monthExpense = transactions
+                .filter(t => t.date.startsWith(thisMonth) && t.type === '支出')
+                .reduce((s, t) => s + t.amount, 0);
+            document.getElementById('dash-monthly-income').textContent = monthIncome.toLocaleString('zh-CN');
+            document.getElementById('dash-monthly-expense').textContent = monthExpense.toLocaleString('zh-CN');
+
+            // 投资收益率
+            const totalPrincipal = investments.reduce((s, inv) => s + inv.principal, 0);
+            const totalMarket = investments.reduce((s, inv) => s + inv.marketValue, 0);
+            const roi = totalPrincipal > 0 ? ((totalMarket - totalPrincipal) / totalPrincipal * 100).toFixed(1) : 0;
+            document.getElementById('dash-roi').textContent = roi;
+
+            // 资产趋势图
+            drawAssetTrendChart();
+            // 资产分布饼图
+            drawAssetPieChart(accounts);
+        }
+
+        function drawAssetTrendChart() {
+            const canvas = document.getElementById('assetTrendChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            // 销毁旧图表
+            if (canvas._chart) canvas._chart.destroy();
+            const months = ['1月', '2月', '3月', '4月', '5月', '6月'];
+            const values = [2450000, 2580000, 2620000, 2750000, 2800000, 2856000];
+            canvas._chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: '总资产 (¥)',
+                        data: values,
+                        borderColor: '#3f51b5',
+                        backgroundColor: 'rgba(63,81,181,0.08)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 5,
+                        pointBackgroundColor: '#3f51b5',
+                        borderWidth: 2.5,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => '¥' + ctx.raw.toLocaleString('zh-CN')
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            ticks: { callback: v => (v / 10000) + '万' },
+                            grid: { color: '#f0f0f0' }
+                        },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function drawAssetPieChart(accounts) {
+            const canvas = document.getElementById('assetPieChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (canvas._chart) canvas._chart.destroy();
+            const positiveAccounts = accounts.filter(a => a.balance > 0);
+            const colors = ['#3f51b5', '#4caf50', '#ff9800', '#e91e63', '#00bcd4', '#9c27b0', '#ffc107'];
+            canvas._chart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: positiveAccounts.map(a => a.name),
+                    datasets: [{
+                        data: positiveAccounts.map(a => a.balance),
+                        backgroundColor: colors.slice(0, positiveAccounts.length),
+                        borderWidth: 2,
+                        borderColor: '#fff',
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { padding: 16, usePointStyle: true } },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => {
+                                    const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                                    const pct = ((ctx.raw / total) * 100).toFixed(1);
+                                    return ctx.label + ': ¥' + ctx.raw.toLocaleString('zh-CN') + ' (' + pct +
+                                        '%)';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ==================== 账户管理 ====================
+        function renderAccounts() {
+            appData = loadData();
+            const container = document.getElementById('accounts-container');
+            const accounts = appData.accounts;
+            const totalAssets = accounts.reduce((s, a) => s + (a.balance > 0 ? a.balance : 0), 0);
+            const typeColors = {
+                '储蓄账户': '#4caf50',
+                '信用卡': '#f44336',
+                '投资账户': '#ff9800',
+                '贷款账户': '#9c27b0',
+                '数字钱包': '#00bcd4'
+            };
+            container.innerHTML = accounts.map(acc => {
+                const color = typeColors[acc.type] || '#666';
+                const pct = totalAssets > 0 && acc.balance > 0 ? ((acc.balance / totalAssets) * 100).toFixed(
+                    1) : 0;
+                return `
+                    <div class="col-lg-4 col-md-6">
+                        <div class="stat-card" style="border-left: 4px solid ${color};">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <span class="badge" style="background:${color};color:#fff;font-size:0.75rem;">${acc.type}</span>
+                                    <h6 class="mt-2 mb-1">${acc.name}</h6>
+                                    <div class="stat-value" style="font-size:1.4rem;color:${acc.balance >= 0 ? '#333' : '#f44336'}">
+                                        ¥${Math.abs(acc.balance).toLocaleString('zh-CN')}
+                                        ${acc.balance < 0 ? '<small style="font-size:0.7rem;">(欠款)</small>' : ''}
+                                    </div>
+                                    <small style="color:#888;">占比 ${pct}%</small>
+                                    <div class="progress mt-2" style="height:5px;">
+                                        <div class="progress-bar" style="width:${pct}%;background:${color};"></div>
+                                    </div>
+                                </div>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteAccount(${acc.id})" title="删除">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function openAccountModal() {
+            document.getElementById('accountForm').reset();
+            const modal = new bootstrap.Modal(document.getElementById('accountModal'));
+            modal.show();
+        }
+
+        document.getElementById('accountForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            appData = loadData();
+            const newAcc = {
+                id: getNextId('account'),
+                name: document.getElementById('accName').value,
+                type: document.getElementById('accType').value,
+                balance: parseFloat(document.getElementById('accBalance').value) || 0,
+            };
+            appData.accounts.push(newAcc);
+            persistData();
+            bootstrap.Modal.getInstance(document.getElementById('accountModal')).hide();
+            renderAccounts();
+            refreshDashboard();
+        });
+
+        function deleteAccount(id) {
+            if (!confirm('确定删除该账户吗？')) return;
+            appData = loadData();
+            appData.accounts = appData.accounts.filter(a => a.id !== id);
+            persistData();
+            renderAccounts();
+            refreshDashboard();
+        }
+
+        // ==================== 交易记录 ====================
+        function renderTransactions() {
+            appData = loadData();
+            const tbody = document.getElementById('transactions-tbody');
+            const transactions = [...appData.transactions].sort((a, b) => b.date.localeCompare(a.date));
+            const accountsMap = {};
+            appData.accounts.forEach(a => { accountsMap[a.id] = a.name; });
+            tbody.innerHTML = transactions.map(tx => {
+                const accountName = accountsMap[tx.accountId] || '未知账户';
+                const badgeClass = tx.type === '收入' ? 'badge-amount-in' : 'badge-amount-out';
+                const prefix = tx.type === '收入' ? '+' : '-';
+                return `
+                    <tr>
+                        <td>${tx.date}</td>
+                        <td>${tx.desc}</td>
+                        <td><span class="badge bg-secondary">${tx.category}</span></td>
+                        <td>${accountName}</td>
+                        <td>${tx.type}</td>
+                        <td><span class="${badgeClass}">${prefix}¥${tx.amount.toLocaleString('zh-CN')}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteTransaction(${tx.id})">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>`;
+            }).join('');
+        }
+
+        function updateTxAccountSelect() {
+            appData = loadData();
+            const select = document.getElementById('txAccount');
+            select.innerHTML = appData.accounts.map(a =>
+                `<option value="${a.id}">${a.name} (¥${a.balance.toLocaleString('zh-CN')})</option>`
+            ).join('');
+        }
+
+        function openTransactionModal() {
+            document.getElementById('transactionForm').reset();
+            updateTxAccountSelect();
+            const modal = new bootstrap.Modal(document.getElementById('transactionModal'));
+            modal.show();
+        }
+
+        document.getElementById('transactionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            appData = loadData();
+            const amount = parseFloat(document.getElementById('txAmount').value) || 0;
+            const type = document.getElementById('txType').value;
+            const accountId = parseInt(document.getElementById('txAccount').value);
+            const newTx = {
+                id: getNextId('transaction'),
+                date: new Date().toISOString().split('T')[0],
+                desc: document.getElementById('txDesc').value,
+                category: document.getElementById('txCategory').value,
+                accountId: accountId,
+                type: type,
+                amount: amount,
+            };
+            appData.transactions.push(newTx);
+            // 更新账户余额
+            const account = appData.accounts.find(a => a.id === accountId);
+            if (account) {
+                account.balance += (type === '收入' ? amount : -amount);
+            }
+            persistData();
+            bootstrap.Modal.getInstance(document.getElementById('transactionModal')).hide();
+            renderTransactions();
+            renderAccounts();
+            refreshDashboard();
+        });
+
+        function deleteTransaction(id) {
+            if (!confirm('确定删除该交易吗？')) return;
+            appData = loadData();
+            const tx = appData.transactions.find(t => t.id === id);
+            if (tx) {
+                const account = appData.accounts.find(a => a.id === tx.accountId);
+                if (account) {
+                    account.balance -= (tx.type === '收入' ? tx.amount : -tx.amount);
+                }
+            }
+            appData.transactions = appData.transactions.filter(t => t.id !== id);
+            persistData();
+            renderTransactions();
+            renderAccounts();
+            refreshDashboard();
+        }
+
+        // ==================== 投资组合 ====================
+        function renderInvestments() {
+            appData = loadData();
+            const container = document.getElementById('investments-container');
+            const investments = appData.investments;
+            const typeIcons = {
+                '股票': '📈',
+                '基金': '📊',
+                '债券': '📜',
+                '定期存款': '🏦',
+                '黄金': '🥇',
+                '数字货币': '🪙'
+            };
+            container.innerHTML = investments.map(inv => {
+                const profit = inv.marketValue - inv.principal;
+                const profitPct = inv.principal > 0 ? ((profit / inv.principal) * 100).toFixed(2) : 0;
+                const isProfit = profit >= 0;
+                const profitColor = isProfit ? '#4caf50' : '#f44336';
+                return `
+                    <div class="col-lg-4 col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <span style="font-size:2rem;">${typeIcons[inv.type] || '💰'}</span>
+                                        <h6 class="mt-2">${inv.name}</h6>
+                                        <span class="badge bg-info">${inv.type}</span>
+                                    </div>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteInvestment(${inv.id})">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                                <hr>
+                                <div class="row text-center">
+                                    <div class="col-6">
+                                        <small class="text-muted">本金</small>
+                                        <div>¥${inv.principal.toLocaleString('zh-CN')}</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <small class="text-muted">市值</small>
+                                        <div>¥${inv.marketValue.toLocaleString('zh-CN')}</div>
+                                    </div>
+                                </div>
+                                <div class="text-center mt-2">
+                                    <span style="color:${profitColor};font-weight:700;font-size:1.1rem;">
+                                        ${isProfit ? '+' : ''}¥${profit.toLocaleString('zh-CN')} (${profitPct}%)
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function openInvestmentModal() {
+            document.getElementById('investmentForm').reset();
+            const modal = new bootstrap.Modal(document.getElementById('investmentModal'));
+            modal.show();
+        }
+
+        document.getElementById('investmentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            appData = loadData();
+            const newInv = {
+                id: getNextId('investment'),
+                name: document.getElementById('invName').value,
+                type: document.getElementById('invType').value,
+                principal: parseFloat(document.getElementById('invPrincipal').value) || 0,
+                marketValue: parseFloat(document.getElementById('invMarketValue').value) || 0,
+            };
+            appData.investments.push(newInv);
+            persistData();
+            bootstrap.Modal.getInstance(document.getElementById('investmentModal')).hide();
+            renderInvestments();
+            refreshDashboard();
+        });
+
+        function deleteInvestment(id) {
+            if (!confirm('确定删除该投资吗？')) return;
+            appData = loadData();
+            appData.investments = appData.investments.filter(inv => inv.id !== id);
+            persistData();
+            renderInvestments();
+            refreshDashboard();
+        }
+
+        // ==================== 贷款管理 ====================
+        function calcMonthlyPayment(total, annualRate, termMonths) {
+            const monthlyRate = annualRate / 100 / 12;
+            if (monthlyRate === 0) return total / termMonths;
+            return total * monthlyRate * Math.pow(1 + monthlyRate, termMonths) /
+                (Math.pow(1 + monthlyRate, termMonths) - 1);
+        }
+
+        function renderLoans() {
+            appData = loadData();
+            const container = document.getElementById('loans-container');
+            const loans = appData.loans;
+            container.innerHTML = loans.map(loan => {
+                const monthly = calcMonthlyPayment(loan.total, loan.rate, loan.term);
+                const remainingMonths = loan.term - loan.paidMonths;
+                const remainingPrincipal = monthly * ((1 - Math.pow(1 + loan.rate / 100 / 12, -
+                    remainingMonths)) / (loan.rate / 100 / 12));
+                const totalPaid = monthly * loan.paidMonths;
+                const progressPct = ((loan.paidMonths / loan.term) * 100).toFixed(1);
+                return `
+                    <div class="col-lg-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <h6>🏠 ${loan.name}</h6>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteLoan(${loan.id})">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                                <div class="row mt-3">
+                                    <div class="col-4 text-center">
+                                        <small class="text-muted">月供</small>
+                                        <div style="font-weight:700;color:#1a237e;">¥${monthly.toFixed(0).toLocaleString('zh-CN')}</div>
+                                    </div>
+                                    <div class="col-4 text-center">
+                                        <small class="text-muted">剩余本金</small>
+                                        <div style="font-weight:700;color:#f57f17;">¥${remainingPrincipal.toFixed(0).toLocaleString('zh-CN')}</div>
+                                    </div>
+                                    <div class="col-4 text-center">
+                                        <small class="text-muted">已还总额</small>
+                                        <div style="font-weight:700;color:#4caf50;">¥${totalPaid.toFixed(0).toLocaleString('zh-CN')}</div>
+                                    </div>
+                                </div>
+                                <div class="mt-3">
+                                    <small>还款进度: ${loan.paidMonths}/${loan.term} 期 (${progressPct}%)</small>
+                                    <div class="progress mt-1">
+                                        <div class="progress-bar bg-success" style="width:${progressPct}%;"></div>
+                                    </div>
+                                </div>
+                                <small class="text-muted">年利率: ${loan.rate}% | 期限: ${loan.term}个月</small>
+                            </div>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function openLoanModal() {
+            document.getElementById('loanForm').reset();
+            const modal = new bootstrap.Modal(document.getElementById('loanModal'));
+            modal.show();
+        }
+
+        document.getElementById('loanForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            appData = loadData();
+            const newLoan = {
+                id: getNextId('loan'),
+                name: document.getElementById('loanName').value,
+                total: parseFloat(document.getElementById('loanTotal').value) || 0,
+                rate: parseFloat(document.getElementById('loanRate').value) || 0,
+                term: parseInt(document.getElementById('loanTerm').value) || 1,
+                paidMonths: parseInt(document.getElementById('loanPaid').value) || 0,
+            };
+            appData.loans.push(newLoan);
+            persistData();
+            bootstrap.Modal.getInstance(document.getElementById('loanModal')).hide();
+            renderLoans();
+        });
+
+        function deleteLoan(id) {
+            if (!confirm('确定删除该贷款吗？')) return;
+            appData = loadData();
+            appData.loans = appData.loans.filter(l => l.id !== id);
+            persistData();
+            renderLoans();
+        }
+
+        // ==================== 预算管理 ====================
+        function renderBudgets() {
+            appData = loadData();
+            const container = document.getElementById('budget-container');
+            const budgets = appData.budgets;
+            const transactions = appData.transactions;
+            const now = new Date();
+            const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            const categoryIcons = {
+                '生活消费': '🛒',
+                '交通': '🚗',
+                '住房': '🏠',
+                '医疗': '🏥',
+                '教育': '📚',
+                '娱乐': '🎮'
+            };
+            container.innerHTML = budgets.map(budget => {
+                const spent = transactions
+                    .filter(t => t.date.startsWith(thisMonth) && t.type === '支出' && t.category === budget
+                        .category)
+                    .reduce((s, t) => s + t.amount, 0);
+                const pct = budget.amount > 0 ? Math.min((spent / budget.amount) * 100, 100) : 0;
+                const remaining = budget.amount - spent;
+                const statusColor = pct > 90 ? '#f44336' : pct > 70 ? '#ff9800' : '#4caf50';
+                return `
+                    <div class="col-lg-3 col-md-6">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div style="font-size:2.5rem;">${categoryIcons[budget.category] || '📌'}</div>
+                                <h6>${budget.category}</h6>
+                                <div style="font-size:1.3rem;font-weight:700;">¥${spent.toLocaleString('zh-CN')} / ¥${budget.amount.toLocaleString('zh-CN')}</div>
+                                <small style="color:${statusColor};">
+                                    ${remaining >= 0 ? '剩余 ¥' + remaining.toLocaleString('zh-CN') : '超支 ¥' + Math.abs(remaining).toLocaleString('zh-CN')}
+                                </small>
+                                <div class="progress mt-2" style="height:10px;">
+                                    <div class="progress-bar" style="width:${pct}%;background:${statusColor};"></div>
+                                </div>
+                                <button class="btn btn-sm btn-outline-danger mt-2" onclick="deleteBudget(${budget.id})">
+                                    <i class="bi bi-trash"></i> 删除
+                                </button>
+                            </div>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function openBudgetModal() {
+            document.getElementById('budgetForm').reset();
+            const modal = new bootstrap.Modal(document.getElementById('budgetModal'));
+            modal.show();
+        }
+
+        document.getElementById('budgetForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            appData = loadData();
+            const newBudget = {
+                id: getNextId('budget'),
+                category: document.getElementById('budgetCategory').value,
+                amount: parseFloat(document.getElementById('budgetAmount').value) || 0,
+            };
+            appData.budgets.push(newBudget);
+            persistData();
+            bootstrap.Modal.getInstance(document.getElementById('budgetModal')).hide();
+            renderBudgets();
+        });
+
+        function deleteBudget(id) {
+            if (!confirm('确定删除该预算吗？')) return;
+            appData = loadData();
+            appData.budgets = appData.budgets.filter(b => b.id !== id);
+            persistData();
+            renderBudgets();
+        }
+
+        // ==================== 报表统计 ====================
+        function renderReports() {
+            appData = loadData();
+            const transactions = appData.transactions;
+            const now = new Date();
+            const months = [];
+            for (let i = 5; i >= 0; i--) {
+                const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                months.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+            }
+            const monthLabels = months.map(m => {
+                const [y, mo] = m.split('-');
+                return mo + '月';
+            });
+            const incomeData = months.map(m =>
+                transactions.filter(t => t.date.startsWith(m) && t.type === '收入').reduce((s, t) => s + t.amount, 0)
+            );
+            const expenseData = months.map(m =>
+                transactions.filter(t => t.date.startsWith(m) && t.type === '支出').reduce((s, t) => s + t.amount, 0)
+            );
+
+            // 月度收支柱状图
+            const barCanvas = document.getElementById('monthlyBarChart');
+            if (barCanvas) {
+                const ctx = barCanvas.getContext('2d');
+                if (barCanvas._chart) barCanvas._chart.destroy();
+                barCanvas._chart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: monthLabels,
+                        datasets: [
+                            { label: '收入', data: incomeData, backgroundColor: '#4caf50',
+                                borderRadius: 8, borderSkipped: false },
+                            { label: '支出', data: expenseData, backgroundColor: '#f44336',
+                                borderRadius: 8, borderSkipped: false },
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom' },
+                            tooltip: { callbacks: { label: ctx => '¥' + ctx.raw.toLocaleString(
+                                        'zh-CN') } }
+                        },
+                        scales: {
+                            y: { ticks: { callback: v => (v / 10000) + '万' }, grid: { color: '#f0f0f0' } },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
+
+            // 支出类别饼图
+            const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            const expensesByCategory = {};
+            transactions.filter(t => t.date.startsWith(thisMonth) && t.type === '支出').forEach(t => {
+                expensesByCategory[t.category] = (expensesByCategory[t.category] || 0) + t.amount;
+            });
+            const pieCanvas = document.getElementById('expenseCategoryChart');
+            if (pieCanvas) {
+                const ctx = pieCanvas.getContext('2d');
+                if (pieCanvas._chart) pieCanvas._chart.destroy();
+                const catColors = ['#f44336', '#ff9800', '#ffc107', '#4caf50', '#2196f3', '#9c27b0', '#795548',
+                '#607d8b'];
+                pieCanvas._chart = new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: Object.keys(expensesByCategory),
+                        datasets: [{
+                            data: Object.values(expensesByCategory),
+                            backgroundColor: catColors.slice(0, Object.keys(
+                                expensesByCategory).length),
+                            borderWidth: 2,
+                            borderColor: '#fff',
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { padding: 12, usePointStyle: true } },
+                            tooltip: {
+                                callbacks: {
+                                    label: ctx => {
+                                        const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                                        const pct = ((ctx.raw / total) * 100).toFixed(1);
+                                        return ctx.label + ': ¥' + ctx.raw.toLocaleString(
+                                            'zh-CN') + ' (' + pct + '%)';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // 财务摘要
+            const totalIncome = transactions.filter(t => t.type === '收入').reduce((s, t) => s + t.amount, 0);
+            const totalExpense = transactions.filter(t => t.type === '支出').reduce((s, t) => s + t.amount, 0);
+            const netWorth = totalIncome - totalExpense;
+            const summaryDiv = document.getElementById('report-summary');
+            if (summaryDiv) {
+                summaryDiv.innerHTML = `
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <h3 class="text-success">¥${totalIncome.toLocaleString('zh-CN')}</h3>
+                            <small class="text-muted">历史总收入</small>
+                        </div>
+                        <div class="col-md-3">
+                            <h3 class="text-danger">¥${totalExpense.toLocaleString('zh-CN')}</h3>
+                            <small class="text-muted">历史总支出</small>
+                        </div>
+                        <div class="col-md-3">
+                            <h3 style="color:#1a237e;">¥${netWorth.toLocaleString('zh-CN')}</h3>
+                            <small class="text-muted">净现金流</small>
+                        </div>
+                        <div class="col-md-3">
+                            <h3 style="color:#ff9800;">${appData.transactions.length} 笔</h3>
+                            <small class="text-muted">总交易笔数</small>
+                        </div>
+                    </div>
+                    <hr>
+                    <p class="text-muted text-center mb-0">
+                        📅 报告生成时间：${new Date().toLocaleString('zh-CN')} | 
+                        账户数：${appData.accounts.length} | 
+                        投资数：${appData.investments.length} |
+                        贷款数：${appData.loans.length}
+                    </p>
+                `;
+            }
+        }
+
+        // ==================== 初始化 ====================
+        function init() {
+            refreshDashboard();
+            renderAccounts();
+            renderTransactions();
+            updateTxAccountSelect();
+            renderInvestments();
+            renderLoans();
+            renderBudgets();
+        }
+
+        // 页面加载完成
+        document.addEventListener('DOMContentLoaded', init);
+
+        // 监听模态框关闭时刷新数据
+        document.querySelectorAll('.modal').forEach(modalEl => {
+            modalEl.addEventListener('hidden.bs.modal', () => {
+                appData = loadData();
+            });
+        });
+
+        console.log('🏦 FinManager Pro 金融管理系统已就绪');
+        console.log('✅ 数据存储于浏览器 localStorage');
+        console.log('📊 包含：账户管理 | 交易记录 | 投资组合 | 贷款管理 | 预算规划 | 报表统计');
+    </script>
+</body>
+</html>
